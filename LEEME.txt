@@ -1,0 +1,69 @@
+BITÁCORA DE AVANCE — TECHNICUM S.A.S. (PWA instalable)
+========================================================
+
+QUÉ ES
+------
+App instalable en el celular (ícono en pantalla de inicio) que guarda los
+registros y fotos DIRECTAMENTE en el dispositivo (no depende de Claude ni
+de internet para funcionar, salvo la exportación a Excel).
+
+PASO 1 — SUBIR LOS ARCHIVOS A UN HOSTING (necesario una sola vez)
+-------------------------------------------------------------------
+Un PWA solo se puede "instalar" desde una dirección web con HTTPS —no
+funciona abriendo el archivo index.html directo desde el celular—.
+La forma más rápida y gratuita:
+
+  OPCIÓN A — Netlify Drop (más simple, sin cuenta obligatoria)
+  1. Entra a https://app.netlify.com/drop desde tu computador
+  2. Arrastra esta carpeta completa (technicum-pwa) a la página
+  3. Netlify te da un link tipo https://algo-al-azar.netlify.app
+  4. (Recomendado) Crea una cuenta gratis y "reclama" el sitio para que
+     el link no expire y puedas actualizarlo después
+
+  OPCIÓN B — GitHub Pages (si ya usas GitHub)
+  1. Crea un repositorio nuevo
+  2. Sube estos archivos (index.html, manifest.json, service-worker.js,
+     icon-192.png, icon-512.png)
+  3. Actívalo en Settings > Pages
+  4. Te da un link tipo https://tuusuario.github.io/tu-repo
+
+PASO 2 — INSTALAR EN EL CELULAR
+---------------------------------
+Android (Chrome):
+  1. Abre el link en Chrome
+  2. Te aparece un banner "Instalar" (o menú ⋮ > "Instalar app")
+  3. Queda como ícono en la pantalla de inicio, se abre a pantalla completa
+
+iPhone (Safari):
+  1. Abre el link en Safari (debe ser Safari, no Chrome)
+  2. Toca el botón Compartir (cuadro con flecha hacia arriba)
+  3. Selecciona "Agregar a pantalla de inicio"
+  4. Queda como ícono en la pantalla de inicio
+
+PASO 3 — USO DIARIO
+---------------------
+- Abre el ícono como cualquier app.
+- Funciona sin internet una vez instalada (guarda todo localmente).
+- Solo necesita internet para el botón "Exportar a Excel" (carga una
+  librería externa la primera vez).
+
+IMPORTANTE — SOBRE LOS DATOS
+-------------------------------
+- Los datos quedan guardados SOLO en el celular donde se usa la app.
+  No se sincronizan automáticamente entre el celular del residente y
+  tu computador, ni entre distintos celulares.
+- Si varias personas van a usar la app (varios residentes en distintas
+  obras), cada uno tendrá su propio historial local en su propio
+  teléfono. Tendrías que consolidar manualmente (cada uno exporta su
+  Excel o su respaldo .json y te lo envía por WhatsApp/correo).
+- Usa el botón "Descargar respaldo completo (.json)" periódicamente,
+  o antes de desinstalar la app o cambiar de celular, para no perder
+  la información.
+- Si borras los datos del navegador/app (o desinstalas), se pierden
+  los registros guardados en ese dispositivo.
+
+SI QUIERES SINCRONIZACIÓN REAL ENTRE VARIOS CELULARES
+---------------------------------------------------------
+Esto ya no es guardado "local" puro — necesitarías un servidor/base de
+datos compartida (ej. Firebase, Supabase, o un backend propio). Es un
+paso más de desarrollo; avísame si quieres que lo evaluemos.

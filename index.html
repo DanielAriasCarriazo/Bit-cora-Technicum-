@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Bitácora de Avance — TECHNICUM</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bitácora">
+<meta name="theme-color" content="#1A1A1A">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --graphite:#1A1A1A;
+    --steel:#35586E;
+    --steel-light:#4A7290;
+    --offwhite:#F4F3F0;
+    --stone:#8A8A85;
+    --bronze:#8C7355;
+    --line:#DEDDD8;
+    --danger:#A6432F;
+    --ok:#3F6B4F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--offwhite); color:var(--graphite);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header.app{
+    position:sticky; top:0; z-index:20;
+    background:var(--graphite); color:#fff;
+    padding:14px 16px; display:flex; align-items:center; justify-content:space-between;
+  }
+  header.app .brand{font-weight:700; font-size:15px; letter-spacing:.02em;}
+  header.app .brand span{color:var(--steel-light); font-weight:400; font-size:12px; display:block; margin-top:1px;}
+  .container{max-width:640px; margin:0 auto; padding:14px 14px 90px;}
+  .tabs{display:flex; gap:8px; margin:14px 0;}
+  .tab{
+    flex:1; text-align:center; padding:10px 6px; border-radius:10px; font-size:13px; font-weight:600;
+    background:#fff; border:1px solid var(--line); color:var(--stone); cursor:pointer;
+  }
+  .tab.active{background:var(--steel); color:#fff; border-color:var(--steel);}
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px;
+  }
+  .card h2{
+    font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--steel);
+    margin:0 0 12px; padding-bottom:8px; border-bottom:2px solid var(--steel);
+  }
+  label{display:block; font-size:12px; color:var(--stone); margin:10px 0 4px; font-weight:600;}
+  input[type=text], input[type=date], input[type=number], input[type=time], select, textarea{
+    width:100%; padding:10px 11px; border:1px solid var(--line); border-radius:8px;
+    font-size:15px; background:#fff; color:var(--graphite); font-family:inherit;
+  }
+  textarea{resize:vertical; min-height:70px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .dyn-row{display:flex; gap:6px; margin-bottom:6px; align-items:center;}
+  .dyn-row input{flex:1;}
+  .dyn-row input.small{flex:0 0 70px;}
+  .icon-btn{
+    border:none; background:var(--offwhite); color:var(--danger); width:34px; height:34px; border-radius:8px;
+    font-size:16px; cursor:pointer; flex-shrink:0;
+  }
+  .add-btn{
+    margin-top:6px; border:1px dashed var(--stone); background:transparent; color:var(--steel);
+    padding:8px 12px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; width:100%;
+  }
+  .photo-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+  .photo-item{position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--line);}
+  .photo-item img{width:100%; height:120px; object-fit:cover; display:block;}
+  .photo-item .cap{padding:6px; font-size:11px;}
+  .photo-item input{border:none; padding:4px 0; font-size:11px;}
+  .photo-item .del{
+    position:absolute; top:6px; right:6px; background:rgba(26,26,26,.75); color:#fff; border:none;
+    width:24px; height:24px; border-radius:50%; font-size:13px; cursor:pointer;
+  }
+  .add-photo{
+    display:flex; align-items:center; justify-content:center; height:120px; border:2px dashed var(--stone);
+    border-radius:10px; color:var(--steel); font-size:13px; font-weight:600; cursor:pointer; text-align:center; padding:8px;
+  }
+  .save-bar{
+    position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line);
+    padding:12px 14px; display:flex; gap:10px; z-index:20;
+  }
+  .btn{
+    flex:1; padding:13px; border-radius:10px; border:none; font-size:15px; font-weight:700; cursor:pointer;
+  }
+  .btn-primary{background:var(--steel); color:#fff;}
+  .btn-secondary{background:var(--offwhite); color:var(--graphite); border:1px solid var(--line);}
+  .btn:disabled{opacity:.6;}
+  .entry-card{
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px;
+    display:flex; justify-content:space-between; align-items:center; cursor:pointer;
+  }
+  .entry-card .meta{display:flex; flex-direction:column; gap:2px;}
+  .entry-card .proj{font-weight:700; font-size:14px;}
+  .entry-card .date{font-size:12px; color:var(--stone);}
+  .entry-card .chip{
+    font-size:11px; background:var(--offwhite); color:var(--steel); padding:3px 8px; border-radius:20px; font-weight:600;
+  }
+  .empty{text-align:center; color:var(--stone); padding:40px 20px; font-size:14px;}
+  .fab-new{
+    position:fixed; bottom:76px; right:18px; background:var(--steel); color:#fff; border:none;
+    width:54px; height:54px; border-radius:50%; font-size:26px; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer; z-index:21;
+  }
+  .toast{
+    position:fixed; top:60px; left:50%; transform:translateX(-50%); background:var(--graphite); color:#fff;
+    padding:10px 18px; border-radius:20px; font-size:13px; z-index:30; opacity:0; transition:opacity .25s;
+    pointer-events:none; max-width:85%; text-align:center;
+  }
+  .toast.show{opacity:1;}
+  .hidden{display:none !important;}
+  .section-title{font-size:20px; font-weight:700; margin:4px 0 2px;}
+  .section-sub{font-size:13px; color:var(--stone); margin-bottom:6px;}
+  .export-note{font-size:12px; color:var(--stone); line-height:1.5; margin-top:6px;}
+  .view-photo{width:100%; border-radius:10px; margin-bottom:8px; border:1px solid var(--line);}
+  .view-cap{font-size:12px; color:var(--stone); margin:-4px 0 10px;}
+  select{appearance:none; -webkit-appearance:none;}
+  .install-banner{
+    background:var(--steel); color:#fff; padding:12px 14px; border-radius:12px; margin-bottom:14px;
+    font-size:13px; line-height:1.5; display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .install-banner button{
+    background:#fff; color:var(--steel); border:none; padding:8px 12px; border-radius:8px; font-weight:700;
+    font-size:12px; white-space:nowrap; cursor:pointer;
+  }
+  .storage-note{font-size:11px; color:var(--stone); text-align:center; margin:4px 0 10px;}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="brand">TECHNICUM S.A.S.<span>Bitácora de avance diario</span></div>
+</header>
+
+<div class="container" id="container">
+
+  <div id="installBanner" class="install-banner hidden">
+    <span id="installText">Instala esta app en tu pantalla de inicio para usarla sin conexión.</span>
+    <button id="installBtn">Instalar</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="historial">Historial</div>
+    <div class="tab" data-tab="nuevo">Nuevo registro</div>
+    <div class="tab" data-tab="exportar">Exportar</div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div id="tab-historial">
+    <div class="card" style="padding:12px;">
+      <label style="margin-top:0;">Filtrar por proyecto</label>
+      <select id="filterProject"><option value="">Todos los proyectos</option></select>
+    </div>
+    <div id="historyList"></div>
+    <div class="storage-note">Los datos se guardan solo en este dispositivo/navegador.</div>
+  </div>
+
+  <!-- NUEVO -->
+  <div id="tab-nuevo" class="hidden">
+    <div class="section-title">Registro de avance</div>
+    <div class="section-sub">Se guarda directamente en este dispositivo, sin necesidad de internet.</div>
+
+    <div class="card">
+      <h2>1. Datos generales</h2>
+      <label>Proyecto / Obra</label>
+      <input type="text" id="f_project" list="projectList" placeholder="Ej: BIOAGRO - Granja Tropicana">
+      <datalist id="projectList"></datalist>
+      <div class="row2">
+        <div><label>Fecha</label><input type="date" id="f_date"></div>
+        <div><label>N° de bitácora</label><input type="text" id="f_num" placeholder="Auto o manual"></div>
+      </div>
+      <div class="row2">
+        <div><label>Cliente</label><input type="text" id="f_client"></div>
+        <div><label>Contrato / Cotización</label><input type="text" id="f_contract"></div>
+      </div>
+      <div class="row2">
+        <div><label>Responsable / Residente</label><input type="text" id="f_resp"></div>
+        <div><label>Clima</label>
+          <select id="f_weather">
+            <option>Soleado</option><option>Nublado</option><option>Lluvia</option><option>Lluvia intermitente</option><option>Viento fuerte</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div><label>Horario trabajado</label><input type="text" id="f_hours" placeholder="7:00 - 17:00"></div>
+        <div><label>N° trabajadores en sitio</label><input type="number" id="f_workers"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Personal en obra</h2>
+      <div id="personalRows"></div>
+      <button class="add-btn" onclick="addPersonalRow()">+ Agregar trabajador</button>
+    </div>
+
+    <div class="card">
+      <h2>3. Actividades ejecutadas</h2>
+      <div id="activityRows"></div>
+      <button class="add-btn" onclick="addActivityRow()">+ Agregar actividad</button>
+    </div>
+
+    <div class="card">
+      <h2>4. Registro fotográfico</h2>
+      <div class="photo-grid" id="photoGrid">
+        <label class="add-photo" for="photoInput">📷<br>Tomar / subir foto</label>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" multiple style="display:none;" onchange="handlePhotos(event)">
+      <div class="export-note">Las fotos se comprimen automáticamente. Hasta 8 fotos por registro (guardado local, sin límite estricto de tamaño).</div>
+    </div>
+
+    <div class="card">
+      <h2>5. Observaciones</h2>
+      <textarea id="f_obs" placeholder="Novedades técnicas, condiciones de sitio, interferencias, decisiones tomadas..."></textarea>
+    </div>
+
+    <div class="card">
+      <h2>6. Incidencias SST / calidad</h2>
+      <textarea id="f_sst" placeholder="Accidentes, incidentes, actos/condiciones inseguras, no conformidades..."></textarea>
+    </div>
+
+    <div class="card">
+      <h2>7. Materiales / equipos</h2>
+      <textarea id="f_mat" placeholder="Materiales recibidos o consumidos, equipos utilizados..."></textarea>
+    </div>
+
+    <div class="card">
+      <h2>8. Pendientes día siguiente</h2>
+      <textarea id="f_pend" placeholder="Tareas pendientes para la próxima jornada..."></textarea>
+    </div>
+
+    <div style="height:10px;"></div>
+  </div>
+
+  <!-- EXPORTAR -->
+  <div id="tab-exportar" class="hidden">
+    <div class="card">
+      <h2>Exportar consolidado</h2>
+      <label>Proyecto</label>
+      <select id="exportProject"><option value="">Todos los proyectos</option></select>
+      <label>Desde</label>
+      <input type="date" id="exportFrom">
+      <label>Hasta</label>
+      <input type="date" id="exportTo">
+      <button class="btn btn-primary" style="width:100%; margin-top:16px;" onclick="exportExcel()">Descargar Excel consolidado (.xlsx)</button>
+      <div class="export-note">
+        Requiere conexión a internet la primera vez que exportas (carga la librería de Excel). El Excel incluye una fila por actividad ejecutada. Las fotos permanecen en la app — consúltalas desde el Historial.
+      </div>
+    </div>
+    <div class="card">
+      <h2>Respaldo completo</h2>
+      <div class="export-note" style="margin-top:0;">Descarga todos los registros (incluidas fotos) en un archivo .json, útil como copia de seguridad o para migrar de dispositivo.</div>
+      <button class="btn btn-secondary" style="width:100%; margin-top:10px;" onclick="exportAllJSON()">Descargar respaldo completo (.json)</button>
+    </div>
+  </div>
+
+</div>
+
+<button class="fab-new hidden" id="fabNew" onclick="switchTab('nuevo')">+</button>
+<div class="save-bar" id="saveBar">
+  <button class="btn btn-secondary" onclick="switchTab('historial')">Cancelar</button>
+  <button class="btn btn-primary" onclick="saveEntry()">Guardar registro</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- VISOR DE ENTRADA -->
+<div id="viewer" class="hidden" style="position:fixed; inset:0; background:var(--offwhite); z-index:40; overflow-y:auto;">
+  <header class="app">
+    <div class="brand">Detalle de registro</div>
+    <button class="icon-btn" style="background:rgba(255,255,255,.15); color:#fff;" onclick="closeViewer()">✕</button>
+  </header>
+  <div class="container" id="viewerContent" style="padding-bottom:90px;"></div>
+  <div class="save-bar">
+    <button class="btn btn-secondary" onclick="deleteCurrentEntry()" style="color:var(--danger);">Eliminar</button>
+    <button class="btn btn-primary" onclick="closeViewer()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Almacenamiento local (IndexedDB) ---------- */
+const DB_NAME = "technicum_bitacora_db";
+const STORE = "entries";
+
+function openDB(){
+  return new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e)=>{
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(STORE)){
+        db.createObjectStore(STORE, { keyPath: "key" });
+      }
+    };
+    req.onsuccess = (e)=>resolve(e.target.result);
+    req.onerror = (e)=>reject(e.target.error);
+  });
+}
+async function idbSet(record){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put(record);
+    tx.oncomplete = ()=>resolve(true);
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+async function idbGet(key){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE, "readonly");
+    const req = tx.objectStore(STORE).get(key);
+    req.onsuccess = ()=>resolve(req.result || null);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+async function idbDelete(key){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).delete(key);
+    tx.oncomplete = ()=>resolve(true);
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+async function idbGetAll(){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE, "readonly");
+    const req = tx.objectStore(STORE).getAll();
+    req.onsuccess = ()=>resolve(req.result || []);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+
+/* ---------- Estado ---------- */
+let photos = []; // {data, caption}
+let currentViewKey = null;
+const MAX_PHOTOS = 8;
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---------- Navegación ---------- */
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+  document.getElementById('tab-historial').classList.toggle('hidden', name!=='historial');
+  document.getElementById('tab-nuevo').classList.toggle('hidden', name!=='nuevo');
+  document.getElementById('tab-exportar').classList.toggle('hidden', name!=='exportar');
+  document.getElementById('saveBar').classList.toggle('hidden', name!=='nuevo');
+  document.getElementById('fabNew').classList.toggle('hidden', name!=='historial');
+  if(name==='historial') renderHistory();
+  if(name==='nuevo' && !document.getElementById('f_date').value){
+    resetForm();
+  }
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>switchTab(t.dataset.tab)));
+
+function resetForm(){
+  ['f_project','f_num','f_client','f_contract','f_resp','f_hours','f_workers','f_obs','f_sst','f_mat','f_pend'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f_date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('f_weather').value = 'Soleado';
+  photos = [];
+  renderPhotos();
+  document.getElementById('personalRows').innerHTML='';
+  document.getElementById('activityRows').innerHTML='';
+  addPersonalRow(); addPersonalRow();
+  addActivityRow(); addActivityRow();
+}
+
+function addPersonalRow(name='', role='', in_='', out=''){
+  const div = document.createElement('div');
+  div.className = 'dyn-row';
+  div.innerHTML = `
+    <input type="text" placeholder="Nombre" class="p-name" value="${name}">
+    <input type="text" placeholder="Cargo" class="p-role" value="${role}">
+    <input type="time" class="p-in small" value="${in_}">
+    <input type="time" class="p-out small" value="${out}">
+    <button class="icon-btn" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('personalRows').appendChild(div);
+}
+
+function addActivityRow(desc='', unit='', pct=''){
+  const div = document.createElement('div');
+  div.className = 'dyn-row';
+  div.innerHTML = `
+    <input type="text" placeholder="Actividad ejecutada" class="a-desc" value="${desc}">
+    <input type="text" placeholder="Und/Cant" class="a-unit small" value="${unit}">
+    <input type="number" placeholder="%" class="a-pct small" value="${pct}" min="0" max="100">
+    <button class="icon-btn" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('activityRows').appendChild(div);
+}
+
+/* ---------- Fotos ---------- */
+function handlePhotos(event){
+  const files = Array.from(event.target.files);
+  if(photos.length >= MAX_PHOTOS){
+    toast(`Máximo ${MAX_PHOTOS} fotos por registro`);
+    event.target.value = '';
+    return;
+  }
+  files.forEach(file=>{
+    if(photos.length >= MAX_PHOTOS) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1000;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+        photos.push({data:dataUrl, caption:''});
+        renderPhotos();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+}
+
+function removePhoto(i){
+  photos.splice(i,1);
+  renderPhotos();
+}
+
+function renderPhotos(){
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = '';
+  photos.forEach((p, i)=>{
+    const div = document.createElement('div');
+    div.className = 'photo-item';
+    div.innerHTML = `
+      <button class="del" onclick="removePhoto(${i})">✕</button>
+      <img src="${p.data}">
+      <div class="cap"><input type="text" placeholder="Descripción / ubicación" value="${p.caption}" oninput="photos[${i}].caption=this.value"></div>`;
+    grid.appendChild(div);
+  });
+  if(photos.length < MAX_PHOTOS){
+    const addLabel = document.createElement('label');
+    addLabel.className = 'add-photo';
+    addLabel.setAttribute('for','photoInput');
+    addLabel.innerHTML = '📷<br>Tomar / subir foto';
+    grid.appendChild(addLabel);
+  }
+}
+
+/* ---------- Guardar ---------- */
+function slug(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+
+async function saveEntry(){
+  const project = document.getElementById('f_project').value.trim();
+  const date = document.getElementById('f_date').value;
+  if(!project || !date){ toast('Falta proyecto o fecha'); return; }
+
+  const personal = Array.from(document.querySelectorAll('#personalRows .dyn-row')).map(r=>({
+    name:r.querySelector('.p-name').value, role:r.querySelector('.p-role').value,
+    in:r.querySelector('.p-in').value, out:r.querySelector('.p-out').value
+  })).filter(p=>p.name);
+
+  const activities = Array.from(document.querySelectorAll('#activityRows .dyn-row')).map(r=>({
+    desc:r.querySelector('.a-desc').value, unit:r.querySelector('.a-unit').value, pct:r.querySelector('.a-pct').value
+  })).filter(a=>a.desc);
+
+  const key = `avance:${slug(project)}:${date}`;
+  const record = {
+    key, project, date,
+    num: document.getElementById('f_num').value,
+    client: document.getElementById('f_client').value,
+    contract: document.getElementById('f_contract').value,
+    resp: document.getElementById('f_resp').value,
+    weather: document.getElementById('f_weather').value,
+    hours: document.getElementById('f_hours').value,
+    workers: document.getElementById('f_workers').value,
+    personal, activities,
+    photos,
+    obs: document.getElementById('f_obs').value,
+    sst: document.getElementById('f_sst').value,
+    mat: document.getElementById('f_mat').value,
+    pend: document.getElementById('f_pend').value,
+    savedAt: new Date().toISOString()
+  };
+
+  const btn = document.querySelector('.save-bar .btn-primary');
+  const originalLabel = btn.textContent;
+  btn.textContent = 'Guardando…';
+  btn.disabled = true;
+
+  try{
+    await idbSet(record);
+    toast('Registro guardado en este dispositivo');
+    switchTab('historial');
+  }catch(err){
+    console.error(err);
+    toast('Error al guardar localmente. Intenta reducir el número de fotos.');
+  }finally{
+    btn.textContent = originalLabel;
+    btn.disabled = false;
+  }
+}
+
+/* ---------- Historial ---------- */
+function formatDate(d){
+  const parts = d.split('-');
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+async function renderHistory(){
+  const list = document.getElementById('historyList');
+  list.innerHTML = '<div class="empty">Cargando…</div>';
+  let all = [];
+  try{ all = await idbGetAll(); }catch(e){ console.error(e); }
+  all.sort((a,b)=> a.date < b.date ? 1 : -1);
+
+  const projects = [...new Set(all.map(e=>e.project))];
+  const filterSel = document.getElementById('filterProject');
+  const currentFilter = filterSel.value;
+  filterSel.innerHTML = '<option value="">Todos los proyectos</option>' + projects.map(p=>`<option value="${p}">${p}</option>`).join('');
+  filterSel.value = currentFilter;
+  filterSel.onchange = renderHistory;
+
+  updateProjectDatalist(projects);
+  updateExportProjects(projects);
+
+  const filtered = filterSel.value ? all.filter(e=>e.project===filterSel.value) : all;
+
+  if(filtered.length===0){
+    list.innerHTML = '<div class="empty">Sin registros aún.<br>Toca “Nuevo registro” para crear el primero.</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+  filtered.forEach(e=>{
+    const div = document.createElement('div');
+    div.className = 'entry-card';
+    div.onclick = ()=>openViewer(e.key);
+    div.innerHTML = `
+      <div class="meta">
+        <div class="proj">${e.project}</div>
+        <div class="date">${formatDate(e.date)} · ${e.photos ? e.photos.length : 0} foto(s)</div>
+      </div>
+      <div class="chip">Ver</div>`;
+    list.appendChild(div);
+  });
+}
+
+function updateProjectDatalist(projects){
+  document.getElementById('projectList').innerHTML = projects.map(p=>`<option value="${p}">`).join('');
+}
+function updateExportProjects(projects){
+  const sel = document.getElementById('exportProject');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todos los proyectos</option>' + projects.map(p=>`<option value="${p}">${p}</option>`).join('');
+  sel.value = cur;
+}
+
+/* ---------- Visor ---------- */
+async function openViewer(key){
+  currentViewKey = key;
+  const r = await idbGet(key);
+  if(!r){ toast('No se pudo cargar'); return; }
+  const c = document.getElementById('viewerContent');
+  let html = `
+    <div class="section-title">${r.project}</div>
+    <div class="section-sub">${formatDate(r.date)} ${r.num ? '· N° '+r.num : ''}</div>
+    <div class="card"><h2>Datos generales</h2>
+      <div><strong>Cliente:</strong> ${r.client||'—'}</div>
+      <div><strong>Contrato:</strong> ${r.contract||'—'}</div>
+      <div><strong>Responsable:</strong> ${r.resp||'—'}</div>
+      <div><strong>Clima:</strong> ${r.weather||'—'}</div>
+      <div><strong>Horario:</strong> ${r.hours||'—'}</div>
+      <div><strong>Trabajadores en sitio:</strong> ${r.workers||'—'}</div>
+    </div>
+    <div class="card"><h2>Personal (${r.personal.length})</h2>
+      ${r.personal.map(p=>`<div>• ${p.name} — ${p.role} (${p.in||'--'} a ${p.out||'--'})</div>`).join('') || '<div class="empty" style="padding:8px;">Sin registro</div>'}
+    </div>
+    <div class="card"><h2>Actividades</h2>
+      ${r.activities.map(a=>`<div>• ${a.desc} — ${a.unit||''} — ${a.pct||0}%</div>`).join('') || '<div class="empty" style="padding:8px;">Sin registro</div>'}
+    </div>
+    <div class="card"><h2>Fotografías (${r.photos.length})</h2>
+      ${r.photos.map(p=>`<img class="view-photo" src="${p.data}"><div class="view-cap">${p.caption||'Sin descripción'}</div>`).join('') || '<div class="empty" style="padding:8px;">Sin fotos</div>'}
+    </div>
+    <div class="card"><h2>Observaciones</h2><div>${r.obs || '—'}</div></div>
+    <div class="card"><h2>Incidencias SST / calidad</h2><div>${r.sst || '—'}</div></div>
+    <div class="card"><h2>Materiales / equipos</h2><div>${r.mat || '—'}</div></div>
+    <div class="card"><h2>Pendientes</h2><div>${r.pend || '—'}</div></div>
+  `;
+  c.innerHTML = html;
+  document.getElementById('viewer').classList.remove('hidden');
+}
+
+function closeViewer(){
+  document.getElementById('viewer').classList.add('hidden');
+  currentViewKey = null;
+}
+
+async function deleteCurrentEntry(){
+  if(!currentViewKey) return;
+  if(!confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')) return;
+  try{
+    await idbDelete(currentViewKey);
+    toast('Registro eliminado');
+    closeViewer();
+    renderHistory();
+  }catch(e){
+    toast('Error al eliminar');
+  }
+}
+
+/* ---------- Exportar ---------- */
+async function exportExcel(){
+  let all = [];
+  try{ all = await idbGetAll(); }catch(e){ console.error(e); }
+
+  const projFilter = document.getElementById('exportProject').value;
+  const from = document.getElementById('exportFrom').value;
+  const to = document.getElementById('exportTo').value;
+
+  let filtered = all;
+  if(projFilter) filtered = filtered.filter(e=>e.project===projFilter);
+  if(from) filtered = filtered.filter(e=>e.date>=from);
+  if(to) filtered = filtered.filter(e=>e.date<=to);
+  filtered.sort((a,b)=> a.date < b.date ? -1 : 1);
+
+  if(filtered.length===0){ toast('No hay registros para exportar'); return; }
+
+  if(typeof XLSX === 'undefined'){
+    toast('Necesitas conexión a internet para exportar a Excel');
+    return;
+  }
+
+  const rows = [];
+  rows.push(["Proyecto","Fecha","N° Bitácora","Responsable","Clima","N° Trabajadores","Actividad","Unidad/Cant","% Avance","N° Fotos","Observaciones","Incidencias SST/Calidad","Materiales/Equipos","Pendientes"]);
+
+  filtered.forEach(r=>{
+    if(r.activities && r.activities.length){
+      r.activities.forEach(a=>{
+        rows.push([r.project, r.date, r.num||'', r.resp||'', r.weather||'', r.workers||'', a.desc, a.unit||'', a.pct||'', r.photos.length, r.obs||'', r.sst||'', r.mat||'', r.pend||'']);
+      });
+    } else {
+      rows.push([r.project, r.date, r.num||'', r.resp||'', r.weather||'', r.workers||'', '', '', '', r.photos.length, r.obs||'', r.sst||'', r.mat||'', r.pend||'']);
+    }
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:22},{wch:11},{wch:10},{wch:16},{wch:10},{wch:10},{wch:30},{wch:10},{wch:9},{wch:8},{wch:30},{wch:26},{wch:26},{wch:26}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Avance consolidado");
+  const fname = `Avance_Consolidado_${projFilter?slug(projFilter):'Todos'}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  toast('Excel descargado');
+}
+
+async function exportAllJSON(){
+  let all = [];
+  try{ all = await idbGetAll(); }catch(e){ console.error(e); }
+  if(all.length===0){ toast('No hay registros para respaldar'); return; }
+  const blob = new Blob([JSON.stringify(all, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Respaldo_Bitacora_TECHNICUM_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast('Respaldo descargado');
+}
+
+/* ---------- Instalación PWA ---------- */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.remove('hidden');
+  document.getElementById('installText').textContent = 'Instala esta app en tu pantalla de inicio para usarla sin conexión.';
+});
+document.getElementById('installBtn').addEventListener('click', async ()=>{
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBanner').classList.add('hidden');
+  }
+});
+
+function isStandalone(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function isIOS(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+if(!isStandalone() && isIOS()){
+  document.getElementById('installBanner').classList.remove('hidden');
+  document.getElementById('installText').textContent = 'Para instalarla: toca Compartir (□↑) y luego "Agregar a pantalla de inicio".';
+  document.getElementById('installBtn').classList.add('hidden');
+}
+
+/* ---------- Service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./service-worker.js').catch(err=>console.error('SW error:', err));
+  });
+}
+
+/* ---------- Init ---------- */
+resetForm();
+renderHistory();
+</script>
+</body>
+</html>
